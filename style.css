@@ -1,0 +1,1963 @@
+/* ==========================================================================
+   "여기앉아" Premium CSS Design System & Theme
+   ========================================================================== */
+
+/* 1. Theme Variables & Reset */
+:root {
+  /* Color Tokens - Premium Dark Neon Mode */
+  --bg-workspace: #0a0b10;
+  --bg-panel: #11131c;
+  --bg-phone: #08090d;
+  --bg-card: rgba(22, 26, 41, 0.65);
+  --bg-card-hover: rgba(30, 36, 57, 0.8);
+  --border-color: rgba(255, 255, 255, 0.08);
+  --border-color-glow: rgba(0, 242, 254, 0.2);
+  
+  --text-main: #f3f4f6;
+  --text-muted: #9ca3af;
+  --text-dim: #6b7280;
+
+  /* Accent Colors */
+  --color-primary: #00f2fe; /* Cyber Neon Blue */
+  --color-primary-end: #4facfe;
+  --color-accent: #ff007f; /* Cyber Neon Pink */
+  --color-accent-end: #7f00ff;
+  --color-success: #10b981; /* Green */
+  --color-warning: #f59e0b; /* Amber */
+  --color-danger: #ef4444;  /* Red */
+  --color-yellow: #fbbf24;  /* Gold Star */
+
+  /* Subway Line Colors (Official Brand Colors) */
+  --line-1-color: #0052a4;
+  --line-2-color: #00a84d;
+  --line-3-color: #ef7c1c;
+  --line-4-color: #00a5eb;
+
+  /* Font Families */
+  --font-family: 'Outfit', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+  
+  /* Layout Constants */
+  --phone-width: 375px;
+  --phone-height: 812px;
+  --radius-lg: 24px;
+  --radius-md: 16px;
+  --radius-sm: 8px;
+  
+  /* Shadow Systems */
+  --shadow-neon: 0 0 15px rgba(0, 242, 254, 0.35);
+  --shadow-pink: 0 0 15px rgba(255, 0, 127, 0.35);
+  --shadow-card: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+  --shadow-phone: 0 25px 50px -12px rgba(0, 0, 0, 0.8);
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: var(--font-family);
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  background-color: var(--bg-workspace);
+  color: var(--text-main);
+  overflow-x: hidden;
+  min-height: 100vh;
+}
+
+/* 2. Workspace Layout (Split Screen) */
+.workspace {
+  display: flex;
+  min-height: 100vh;
+  width: 100vw;
+}
+
+/* 3. Left Panel: Simulator Controller */
+.simulator-panel {
+  width: 400px;
+  background-color: var(--bg-panel);
+  border-right: 1px solid var(--border-color);
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  overflow-y: auto;
+  z-index: 10;
+}
+
+.panel-header {
+  border-bottom: 1px solid var(--border-color);
+  padding-bottom: 16px;
+}
+
+.panel-badge {
+  display: inline-block;
+  background: linear-gradient(135deg, var(--color-primary), var(--color-primary-end));
+  color: #000;
+  font-weight: 800;
+  font-size: 10px;
+  padding: 3px 8px;
+  border-radius: 4px;
+  margin-bottom: 8px;
+  letter-spacing: 1px;
+}
+
+.panel-header h2 {
+  font-size: 20px;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+.panel-header p {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.panel-section {
+  background-color: rgba(255, 255, 255, 0.02);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.panel-section h3 {
+  font-size: 14px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--color-primary);
+}
+
+.panel-section h3 i {
+  width: 16px;
+  height: 16px;
+}
+
+.section-desc {
+  font-size: 12px;
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+
+/* GPS Simulator */
+.gps-presets {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+.btn-preset {
+  background-color: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--border-color);
+  color: var(--text-main);
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  font-size: 11px;
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.2s ease;
+}
+
+.btn-preset:hover {
+  background-color: rgba(255, 255, 255, 0.08);
+}
+
+.btn-preset.active {
+  border-color: var(--color-primary);
+  background: rgba(0, 242, 254, 0.1);
+  color: var(--color-primary);
+  font-weight: 600;
+}
+
+.gps-coords {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: var(--text-dim);
+  background-color: rgba(0, 0, 0, 0.2);
+  padding: 6px 10px;
+  border-radius: var(--radius-sm);
+}
+
+/* Train Driver Simulator */
+.train-status-card {
+  background-color: rgba(0, 0, 0, 0.25);
+  border-radius: var(--radius-sm);
+  padding: 12px;
+  border: 1px solid var(--border-color);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.train-line-badge {
+  align-self: flex-start;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 20px;
+  color: #fff;
+}
+
+.train-line-badge.line-2 { background-color: var(--line-2-color); }
+.train-line-badge.line-1 { background-color: var(--line-1-color); }
+.train-line-badge.line-3 { background-color: var(--line-3-color); }
+.train-line-badge.line-4 { background-color: var(--line-4-color); }
+
+.train-info-text {
+  font-size: 12px;
+  display: flex;
+  justify-content: space-between;
+}
+
+.train-info-text .label { color: var(--text-dim); }
+.train-info-text .value { color: var(--color-primary); font-weight: 600; }
+
+.train-route-progress {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13px;
+  font-weight: 700;
+  background-color: rgba(255, 255, 255, 0.03);
+  padding: 8px;
+  border-radius: var(--radius-sm);
+}
+
+.train-route-progress .arrow-icon {
+  width: 14px;
+  height: 14px;
+  color: var(--text-dim);
+  animation: pulse 1.5s infinite;
+}
+
+.train-controls {
+  display: grid;
+  grid-template-columns: 1.2fr 0.8fr;
+  gap: 8px;
+}
+
+/* Footer of panel */
+.panel-footer {
+  margin-top: auto;
+  border-top: 1px solid var(--border-color);
+  padding-top: 12px;
+  font-size: 11px;
+  color: var(--text-dim);
+  text-align: center;
+}
+
+
+/* 4. Right Panel: Phone Frame & App Container */
+.phone-wrapper {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px;
+}
+
+.phone-frame {
+  width: var(--phone-width);
+  height: var(--phone-height);
+  border-radius: 48px;
+  background-color: var(--bg-phone);
+  border: 12px solid #27272a;
+  box-shadow: var(--shadow-phone);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  transition: box-shadow 0.3s ease;
+}
+
+.phone-frame:hover {
+  box-shadow: 0 25px 60px -10px rgba(0, 242, 254, 0.15), var(--shadow-phone);
+}
+
+/* Phone Status Bar */
+.phone-status-bar {
+  height: 44px;
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 24px;
+  z-index: 100;
+  background-color: transparent;
+  color: var(--text-main);
+  user-select: none;
+}
+
+.status-time {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: -0.2px;
+}
+
+.phone-notch {
+  width: 110px;
+  height: 25px;
+  background-color: #27272a;
+  border-bottom-left-radius: 16px;
+  border-bottom-right-radius: 16px;
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  top: 0;
+}
+
+.status-icons {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.icon-small {
+  width: 14px;
+  height: 14px;
+}
+
+.battery-icon {
+  width: 20px;
+  height: 10px;
+  border: 1px solid var(--text-main);
+  border-radius: 3px;
+  padding: 1px;
+  display: flex;
+  align-items: center;
+  position: relative;
+}
+
+.battery-icon::after {
+  content: '';
+  position: absolute;
+  right: -3px;
+  top: 2px;
+  width: 2px;
+  height: 4px;
+  background-color: var(--text-main);
+  border-radius: 0 1px 1px 0;
+}
+
+.battery-charge {
+  height: 100%;
+  background-color: var(--color-success);
+  border-radius: 1px;
+}
+
+/* App Viewport Container */
+.app-viewport {
+  flex: 1;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: calc(100% - 44px);
+}
+
+/* Screens rendering */
+.app-screen {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: none;
+  flex-direction: column;
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity 0.3s ease, transform 0.3s ease;
+  z-index: 1;
+}
+
+.app-screen.active {
+  display: flex;
+  opacity: 1;
+  transform: translateY(0);
+  z-index: 2;
+}
+
+/* Scrollable screen sections */
+.screen-scrollable {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px 20px 100px 20px;
+}
+
+.screen-scrollable::-webkit-scrollbar {
+  display: none; /* Hide scrollbars for aesthetic mobile look */
+}
+
+/* 5. Custom Button Styles */
+.btn-primary {
+  background-color: var(--color-primary);
+  color: #000;
+  border: none;
+  padding: 12px 18px;
+  border-radius: var(--radius-md);
+  font-weight: 700;
+  font-size: 13px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-primary:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-neon);
+}
+
+.btn-primary:active {
+  transform: translateY(1px);
+}
+
+.btn-primary-gradient {
+  background: linear-gradient(135deg, var(--color-primary), var(--color-primary-end));
+  color: #000;
+  border: none;
+  padding: 14px 20px;
+  border-radius: var(--radius-md);
+  font-weight: 800;
+  font-size: 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-primary-gradient:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-neon);
+}
+
+.btn-secondary {
+  background-color: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border-color);
+  color: var(--text-main);
+  padding: 12px 18px;
+  border-radius: var(--radius-md);
+  font-weight: 600;
+  font-size: 13px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-secondary:hover {
+  background-color: rgba(255, 255, 255, 0.1);
+  border-color: var(--text-muted);
+}
+
+.btn-accent-tint {
+  background: rgba(255, 0, 127, 0.12);
+  border: 1px solid rgba(255, 0, 127, 0.2);
+  color: #ff3399;
+  padding: 12px 18px;
+  border-radius: var(--radius-md);
+  font-weight: 700;
+  font-size: 13px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-accent-tint:hover {
+  background: rgba(255, 0, 127, 0.2);
+  box-shadow: var(--shadow-pink);
+  transform: translateY(-1px);
+}
+
+.btn-full {
+  width: 100%;
+}
+
+.btn-text-only {
+  background: none;
+  border: none;
+  color: var(--color-primary);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 4px;
+}
+
+.btn-icon {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border-color);
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-main);
+  cursor: pointer;
+  position: relative;
+  transition: all 0.2s ease;
+}
+
+.btn-icon:hover {
+  background: rgba(255, 255, 255, 0.1);
+  transform: scale(1.05);
+}
+
+
+/* 6. Phone Navigation Tab Bar */
+.phone-nav-bar {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 72px;
+  background-color: rgba(11, 13, 20, 0.9);
+  backdrop-filter: blur(12px);
+  border-top: 1px solid var(--border-color);
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  padding: 6px 12px 16px 12px;
+  z-index: 90;
+}
+
+.nav-tab {
+  background: none;
+  border: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-dim);
+  font-size: 9px;
+  font-weight: 500;
+  cursor: pointer;
+  gap: 4px;
+  transition: all 0.2s ease;
+}
+
+.nav-tab i {
+  width: 20px;
+  height: 20px;
+}
+
+.nav-tab:hover {
+  color: var(--text-main);
+}
+
+.nav-tab.active {
+  color: var(--color-primary);
+  font-weight: 700;
+  text-shadow: 0 0 8px rgba(0, 242, 254, 0.3);
+}
+
+.nav-tab.active i {
+  transform: translateY(-2px);
+  filter: drop-shadow(0 2px 5px rgba(0, 242, 254, 0.4));
+}
+
+
+/* 7. Screen: Login Design */
+.login-container {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 48px 24px;
+  text-align: center;
+}
+
+.logo-area {
+  position: relative;
+  margin-top: 40px;
+}
+
+.logo-glow-bg {
+  position: absolute;
+  width: 140px;
+  height: 140px;
+  background: radial-gradient(circle, rgba(0, 242, 254, 0.25) 0%, rgba(0,0,0,0) 70%);
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  filter: blur(15px);
+  z-index: 1;
+}
+
+.logo-icon-wrapper {
+  width: 80px;
+  height: 80px;
+  border-radius: 24px;
+  background: linear-gradient(135deg, var(--color-primary), var(--color-primary-end));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 20px auto;
+  position: relative;
+  z-index: 2;
+  box-shadow: 0 10px 25px -5px rgba(0, 242, 254, 0.4);
+}
+
+.logo-icon {
+  width: 42px;
+  height: 42px;
+  color: #000;
+}
+
+.logo-area h1 {
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+  margin-bottom: 8px;
+  background: linear-gradient(to right, #ffffff, #a3e635, var(--color-primary));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.logo-area .subtitle {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.social-login-group {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.btn-social {
+  height: 48px;
+  border-radius: var(--radius-md);
+  border: none;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  transition: transform 0.2s ease;
+}
+
+.btn-social:hover {
+  transform: translateY(-2px);
+}
+
+.btn-social img {
+  width: 18px;
+  height: 18px;
+}
+
+.login-kakao {
+  background-color: #fee500;
+  color: #191919;
+}
+
+.login-naver {
+  background-color: #03cf5d;
+  color: #fff;
+}
+
+.naver-n {
+  font-family: 'Helvetica Neue', Arial, sans-serif;
+  font-weight: 900;
+  font-size: 16px;
+}
+
+.login-google {
+  background-color: #fff;
+  color: #374151;
+  border: 1px solid #e5e7eb;
+}
+
+.google-g {
+  width: 16px;
+  height: 16px;
+  color: #ea4335;
+}
+
+.login-footer {
+  font-size: 11px;
+  color: var(--text-dim);
+  line-height: 1.5;
+}
+
+.login-footer a {
+  color: var(--text-muted);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+
+/* 8. Screen: Home (Dashboard) Design */
+.app-header {
+  height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 20px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.profile-summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+}
+
+.profile-summary img {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid var(--color-primary);
+}
+
+.profile-summary .welcome-text {
+  font-size: 10px;
+  color: var(--text-dim);
+  display: block;
+}
+
+.profile-summary .user-name {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.badge-dot {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 6px;
+  height: 6px;
+  background-color: var(--color-accent);
+  border-radius: 50%;
+}
+
+/* Dashboard Cards */
+.dashboard-card {
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-color);
+  margin-bottom: 16px;
+  overflow: hidden;
+  position: relative;
+  box-shadow: var(--shadow-card);
+}
+
+.main-reward-card {
+  background: linear-gradient(135deg, rgba(22, 26, 41, 0.8) 0%, rgba(10, 11, 16, 0.9) 100%);
+  border-color: var(--border-color-glow);
+}
+
+.card-bg-gradient {
+  position: absolute;
+  top: -50px;
+  right: -50px;
+  width: 150px;
+  height: 150px;
+  background: radial-gradient(circle, rgba(0, 242, 254, 0.15) 0%, rgba(0,0,0,0) 70%);
+  pointer-events: none;
+}
+
+.card-content {
+  padding: 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.reward-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.reward-info .label, .reward-stamps .label {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.point-value {
+  font-size: 26px;
+  font-weight: 800;
+  color: var(--color-primary);
+  text-shadow: 0 0 10px rgba(0, 242, 254, 0.2);
+}
+
+.reward-stamps {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+}
+
+.stamp-grid {
+  display: flex;
+  gap: 6px;
+}
+
+.stamp {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background-color: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--border-color);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-dim);
+}
+
+.stamp.active {
+  background: rgba(0, 242, 254, 0.15);
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+.stamp i {
+  width: 14px;
+  height: 14px;
+}
+
+/* GPS Station Recommendation Card */
+.station-gps-card {
+  background-color: var(--bg-card);
+  padding: 16px;
+}
+
+.card-header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.card-badge {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--color-primary);
+  background: rgba(0, 242, 254, 0.1);
+  padding: 2px 8px;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.card-badge i {
+  width: 10px;
+  height: 10px;
+}
+
+.refresh-gps {
+  color: var(--text-dim);
+  cursor: pointer;
+  display: inline-flex;
+  transition: transform 0.3s ease;
+}
+
+.refresh-gps:hover {
+  color: var(--text-main);
+  transform: rotate(180deg);
+}
+
+.station-recommend h3 {
+  font-size: 20px;
+  font-weight: 800;
+  margin-bottom: 4px;
+}
+
+.station-recommend p {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-bottom: 16px;
+}
+
+/* Favorites list */
+.dashboard-section {
+  margin-bottom: 24px;
+}
+
+.section-title-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.section-title-row h3 {
+  font-size: 14px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.section-title-row h3 i {
+  width: 16px;
+  height: 16px;
+}
+
+.color-yellow { color: var(--color-yellow); }
+
+.favorites-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.fav-item {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.fav-item:hover {
+  background-color: var(--bg-card-hover);
+  border-color: rgba(255, 255, 255, 0.15);
+}
+
+.fav-line {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 12px;
+}
+
+.fav-line.line-2 { background-color: var(--line-2-color); }
+.fav-line.line-1 { background-color: var(--line-1-color); }
+.fav-line.line-3 { background-color: var(--line-3-color); }
+.fav-line.line-4 { background-color: var(--line-4-color); }
+
+.fav-route {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+}
+
+.fav-route .station {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.fav-arrow {
+  width: 12px;
+  height: 12px;
+  color: var(--text-dim);
+}
+
+.fav-chevron {
+  width: 16px;
+  height: 16px;
+  color: var(--text-dim);
+}
+
+/* Tips Card */
+.tip-card {
+  background: rgba(251, 191, 36, 0.04);
+  border-color: rgba(251, 191, 36, 0.12);
+  padding: 12px 16px;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.tip-icon {
+  width: 20px;
+  height: 20px;
+  color: var(--color-yellow);
+  flex-shrink: 0;
+}
+
+.tip-text {
+  font-size: 11px;
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+
+
+/* 9. Screen: Destination Input Design */
+.screen-header-static {
+  padding: 24px 20px 16px 20px;
+}
+
+.screen-header-static h2 {
+  font-size: 22px;
+  font-weight: 800;
+  margin-bottom: 6px;
+}
+
+.screen-header-static p {
+  font-size: 12px;
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+
+.pad-top-0 {
+  padding-top: 0;
+}
+
+.form-group {
+  margin-bottom: 20px;
+}
+
+.form-group label {
+  display: block;
+  font-size: 13px;
+  font-weight: 700;
+  margin-bottom: 8px;
+  color: var(--text-main);
+}
+
+.group-helper {
+  font-size: 11px;
+  color: var(--text-dim);
+  margin-top: -4px;
+  margin-bottom: 8px;
+}
+
+/* Line Selector */
+.line-selector-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+
+.btn-line-select {
+  border: 1px solid var(--border-color);
+  background-color: var(--bg-card);
+  color: var(--text-main);
+  padding: 10px 0;
+  border-radius: var(--radius-md);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-line-select.active {
+  color: #fff;
+}
+
+.btn-line-select.line-2.active { background-color: var(--line-2-color); border-color: var(--line-2-color); box-shadow: 0 0 10px rgba(0, 168, 77, 0.4); }
+.btn-line-select.line-1.active { background-color: var(--line-1-color); border-color: var(--line-1-color); box-shadow: 0 0 10px rgba(0, 82, 164, 0.4); }
+.btn-line-select.line-3.active { background-color: var(--line-3-color); border-color: var(--line-3-color); box-shadow: 0 0 10px rgba(239, 124, 28, 0.4); }
+.btn-line-select.line-4.active { background-color: var(--line-4-color); border-color: var(--line-4-color); box-shadow: 0 0 10px rgba(0, 165, 235, 0.4); }
+
+/* Route Selector */
+.route-input-group {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 14px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.route-connector-line {
+  position: absolute;
+  left: 23px;
+  top: 36px;
+  bottom: 36px;
+  width: 1px;
+  background-color: var(--border-color);
+}
+
+.input-with-icon {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.input-icon {
+  position: absolute;
+  left: 0;
+  width: 18px;
+  height: 18px;
+}
+
+.color-green { color: var(--color-success); }
+.color-red { color: var(--color-danger); }
+
+.input-with-icon input {
+  width: 100%;
+  background: none;
+  border: none;
+  outline: none;
+  padding-left: 28px;
+  color: var(--text-main);
+  font-size: 13px;
+}
+
+.input-with-icon input::placeholder {
+  color: var(--text-dim);
+}
+
+/* Carriage Input */
+.carriage-input-wrapper {
+  display: flex;
+  gap: 8px;
+}
+
+.carriage-input-wrapper input {
+  flex: 1;
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 12px 16px;
+  color: var(--text-main);
+  outline: none;
+  font-size: 13px;
+  transition: border-color 0.2s ease;
+}
+
+.carriage-input-wrapper input:focus {
+  border-color: var(--color-primary);
+}
+
+.btn-qr-scan {
+  background-color: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border-color);
+  color: var(--text-main);
+  padding: 0 16px;
+  border-radius: var(--radius-md);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-qr-scan:hover {
+  background-color: rgba(255, 255, 255, 0.1);
+  border-color: var(--color-primary);
+}
+
+.btn-qr-scan i {
+  width: 16px;
+  height: 16px;
+  color: var(--color-primary);
+}
+
+.btn-qr-scan span {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.margin-top-lg {
+  margin-top: 24px;
+}
+
+/* QR Overlay Simulation */
+.qr-scanner-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.85);
+  z-index: 150;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.scanner-window {
+  width: 250px;
+  background-color: var(--bg-panel);
+  border: 1px solid var(--border-color-glow);
+  border-radius: var(--radius-lg);
+  padding: 30px 20px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+  box-shadow: var(--shadow-neon);
+}
+
+.scanner-laser {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 3px;
+  background-color: var(--color-primary);
+  box-shadow: 0 0 8px var(--color-primary);
+  animation: scan 2s infinite ease-in-out;
+}
+
+.scanner-placeholder-icon {
+  width: 60px;
+  height: 60px;
+  color: var(--color-primary);
+  margin-bottom: 20px;
+  animation: pulse 1.5s infinite;
+}
+
+.scanner-window p {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-bottom: 20px;
+}
+
+
+/* 10. Screen: Real-time Seat Map Design */
+.seat-screen-header {
+  background-color: rgba(22, 26, 41, 0.4);
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border-color);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.header-train-info {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.train-badge {
+  font-size: 11px;
+  font-weight: 800;
+  color: #fff;
+  padding: 2px 8px;
+  border-radius: 12px;
+}
+
+.train-badge.badge-small {
+  background-color: var(--line-2-color);
+}
+
+.header-train-info h3 {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.current-track-status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.dot-blink {
+  width: 6px;
+  height: 6px;
+  background-color: var(--color-success);
+  border-radius: 50%;
+  animation: blink 1.2s infinite;
+}
+
+/* Legend styling */
+.seat-legend {
+  display: flex;
+  justify-content: space-between;
+  padding: 10px 20px;
+  font-size: 10px;
+  color: var(--text-dim);
+  border-bottom: 1px solid var(--border-color);
+  background-color: rgba(255, 255, 255, 0.01);
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.color-box {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+}
+
+.color-empty-soon { background-color: var(--color-success); box-shadow: 0 0 6px rgba(16, 185, 129, 0.6); }
+.color-empty-later { background-color: var(--color-warning); box-shadow: 0 0 6px rgba(245, 158, 11, 0.6); }
+.color-long-ride { background-color: rgba(255, 255, 255, 0.08); }
+
+/* Carriage seating visualization styling */
+.carriage-layout {
+  margin: 20px auto 0 auto;
+  width: 100%;
+  max-width: 320px;
+}
+
+.carriage-border-top, .carriage-border-bottom {
+  height: 6px;
+  background-color: #27272a;
+  border-radius: 2px;
+  width: 100%;
+}
+
+.carriage-interior {
+  border-left: 3px solid #27272a;
+  border-right: 3px solid #27272a;
+  background-color: rgba(0, 0, 0, 0.4);
+  padding: 12px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.seat-row {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 5px;
+}
+
+/* Individual seat button styles */
+.seat {
+  height: 28px;
+  background-color: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  transition: all 0.2s ease;
+}
+
+.seat::after {
+  content: '';
+  position: absolute;
+  bottom: -3px;
+  width: 80%;
+  height: 3px;
+  background-color: rgba(255, 255, 255, 0.1);
+  border-radius: 1px;
+}
+
+.seat:hover {
+  transform: scale(1.08);
+}
+
+.seat-num {
+  font-size: 8px;
+  font-weight: 700;
+  color: var(--text-dim);
+}
+
+/* Glowing Seat Status states */
+.seat.soon-1 {
+  background-color: rgba(16, 185, 129, 0.25);
+  border-color: var(--color-success);
+  animation: pulse-green 1.5s infinite;
+}
+
+.seat.soon-1 .seat-num {
+  color: #fff;
+}
+
+.seat.soon-2 {
+  background-color: rgba(245, 158, 11, 0.25);
+  border-color: var(--color-warning);
+  animation: pulse-orange 1.5s infinite;
+}
+
+.seat.soon-2 .seat-num {
+  color: #fff;
+}
+
+.seat.reserved-me {
+  background-color: rgba(0, 242, 254, 0.3);
+  border-color: var(--color-primary);
+  box-shadow: 0 0 10px rgba(0, 242, 254, 0.5);
+}
+
+.seat.reserved-me .seat-num {
+  color: var(--color-primary);
+}
+
+/* Center Corridor corridor-label */
+.center-corridor {
+  height: 60px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  position: relative;
+}
+
+.corridor-line {
+  width: 100%;
+  height: 1px;
+  background-color: rgba(255, 255, 255, 0.03);
+}
+
+.corridor-label {
+  font-size: 8px;
+  color: var(--text-dim);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  margin: 6px 0;
+}
+
+/* Handicapped areas */
+.special-seats-container {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+  border-top: 1px dashed rgba(255, 255, 255, 0.05);
+  padding-top: 12px;
+}
+
+.special-side {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.special-title {
+  font-size: 8px;
+  color: var(--text-dim);
+  font-weight: 700;
+  text-align: center;
+}
+
+.special-seats-left, .special-seats-right {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+
+/* 11. Modal Styles: Seat Detail Popup */
+.seat-detail-modal {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 120;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+
+.modal-backdrop {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(2px);
+}
+
+.modal-body {
+  position: relative;
+  background-color: var(--bg-panel);
+  border-top-left-radius: var(--radius-lg);
+  border-top-right-radius: var(--radius-lg);
+  border-top: 1px solid var(--border-color);
+  padding: 16px 20px 90px 20px;
+  z-index: 10;
+  transform: translateY(100%);
+  animation: slide-up 0.3s forwards cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.modal-handle {
+  width: 36px;
+  height: 4px;
+  background-color: var(--border-color);
+  border-radius: 2px;
+  margin: 0 auto 16px auto;
+}
+
+.seat-detail-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.seat-icon-badge {
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-md);
+  background-color: rgba(0, 242, 254, 0.1);
+  border: 1px solid var(--color-primary);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-primary);
+}
+
+.seat-icon-badge i {
+  width: 20px;
+  height: 20px;
+}
+
+.seat-icon-badge span {
+  font-size: 9px;
+  font-weight: 800;
+  margin-top: -2px;
+}
+
+.seat-status-desc h4 {
+  font-size: 16px;
+  font-weight: 800;
+  margin-bottom: 2px;
+}
+
+.seat-status-desc p {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.matching-status-box {
+  background-color: rgba(0, 0, 0, 0.2);
+  border-radius: var(--radius-md);
+  padding: 12px;
+  border: 1px solid var(--border-color);
+  margin-bottom: 20px;
+  text-align: center;
+}
+
+.matching-status-box .status-msg {
+  font-size: 11px;
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.matching-status-box .status-msg i {
+  width: 14px;
+  height: 14px;
+  color: var(--color-primary);
+}
+
+.modal-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+
+/* 12. Screen: Rewards Card & Coupon design */
+.reward-points-card {
+  background: linear-gradient(135deg, rgba(255, 0, 127, 0.1) 0%, rgba(127, 0, 255, 0.15) 100%);
+  border: 1px solid rgba(255, 0, 127, 0.2);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  margin-bottom: 24px;
+  text-align: center;
+  box-shadow: var(--shadow-pink);
+}
+
+.reward-points-card .label {
+  font-size: 11px;
+  color: var(--text-muted);
+  display: block;
+  margin-bottom: 4px;
+}
+
+.reward-points-card h2 {
+  font-size: 32px;
+  font-weight: 800;
+  color: #ff3399;
+  text-shadow: 0 0 10px rgba(255, 0, 127, 0.3);
+  margin-bottom: 12px;
+}
+
+.reward-bar {
+  background-color: rgba(255, 255, 255, 0.04);
+  border-radius: 10px;
+  height: 6px;
+  width: 100%;
+  position: relative;
+  margin-bottom: 8px;
+}
+
+.reward-progress {
+  height: 100%;
+  background: linear-gradient(to right, #ff007f, #7f00ff);
+  border-radius: 10px;
+}
+
+.progress-txt {
+  font-size: 10px;
+  color: var(--text-dim);
+}
+
+.coupon-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.coupon-card {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition: all 0.2s ease;
+}
+
+.coupon-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(255, 0, 127, 0.2);
+}
+
+.coupon-card img {
+  width: 100%;
+  height: 80px;
+  object-fit: cover;
+}
+
+.coupon-info {
+  padding: 10px;
+  flex: 1;
+}
+
+.coupon-info h4 {
+  font-size: 11px;
+  font-weight: 600;
+  margin-bottom: 4px;
+  line-height: 1.3;
+  height: 30px;
+  overflow: hidden;
+}
+
+.coupon-info .price {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--color-primary);
+}
+
+.btn-buy-coupon {
+  width: 100%;
+  background: rgba(255, 255, 255, 0.03);
+  border: none;
+  border-top: 1px solid var(--border-color);
+  color: var(--text-main);
+  padding: 8px 0;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-buy-coupon:hover {
+  background-color: rgba(255, 0, 127, 0.15);
+  color: #ff3399;
+}
+
+
+/* 13. Screen: My Page - Settings Design */
+.profile-card {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  padding: 24px 20px;
+  text-align: center;
+  margin-bottom: 24px;
+}
+
+.profile-card img {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 3px solid var(--color-primary);
+  margin-bottom: 12px;
+}
+
+.profile-card h3 {
+  font-size: 16px;
+  font-weight: 800;
+  margin-bottom: 2px;
+}
+
+.user-email {
+  font-size: 11px;
+  color: var(--text-dim);
+  display: block;
+  margin-bottom: 12px;
+}
+
+.badge-vip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--color-yellow);
+  background: rgba(251, 191, 36, 0.1);
+  padding: 3px 10px;
+  border-radius: 20px;
+}
+
+.badge-vip i {
+  width: 10px;
+  height: 10px;
+}
+
+.settings-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.settings-list li {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.setting-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.setting-title i {
+  width: 18px;
+  height: 18px;
+  color: var(--text-muted);
+}
+
+.setting-title span {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* IOS Switch slider styling */
+.switch {
+  position: relative;
+  display: inline-block;
+  width: 44px;
+  height: 24px;
+}
+
+.switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.slider {
+  position: absolute;
+  cursor: pointer;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(255, 255, 255, 0.1);
+  transition: .3s;
+}
+
+.slider::before {
+  position: absolute;
+  content: "";
+  height: 18px;
+  width: 18px;
+  left: 3px;
+  bottom: 3px;
+  background-color: white;
+  transition: .3s;
+}
+
+input:checked + .slider {
+  background-color: var(--color-primary);
+}
+
+input:checked + .slider::before {
+  transform: translateX(20px);
+}
+
+.slider.round {
+  border-radius: 24px;
+}
+
+.slider.round::before {
+  border-radius: 50%;
+}
+
+
+/* 14. Global Notification Toast & Dialogs */
+.toast {
+  position: fixed;
+  bottom: 30px;
+  left: 50%;
+  transform: translate(-50%, 50px);
+  background-color: rgba(17, 19, 28, 0.95);
+  border: 1px solid var(--border-color-glow);
+  box-shadow: var(--shadow-neon);
+  color: var(--text-main);
+  padding: 12px 24px;
+  border-radius: var(--radius-md);
+  font-size: 12px;
+  font-weight: 600;
+  z-index: 1000;
+  pointer-events: none;
+  opacity: 0;
+  transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.3s;
+}
+
+.toast.show {
+  transform: translate(-50%, 0);
+  opacity: 1;
+}
+
+/* Favorites Modal */
+.fav-modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.fav-modal-backdrop {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.7);
+  backdrop-filter: blur(4px);
+}
+
+.fav-modal-body {
+  position: relative;
+  background-color: var(--bg-panel);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  width: 90%;
+  max-width: 320px;
+  padding: 24px;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  box-shadow: var(--shadow-card);
+}
+
+.fav-modal-body h3 {
+  font-size: 16px;
+  font-weight: 800;
+  margin-bottom: 4px;
+}
+
+.fav-modal-body select {
+  width: 100%;
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 12px;
+  color: var(--text-main);
+  outline: none;
+}
+
+.fav-modal-body input {
+  width: 100%;
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 12px;
+  color: var(--text-main);
+  outline: none;
+}
+
+
+/* 15. Keyframes & Animations */
+@keyframes pulse {
+  0%, 100% { opacity: 0.6; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.05); }
+}
+
+@keyframes blink {
+  0%, 100% { opacity: 0.2; }
+  50% { opacity: 1; }
+}
+
+@keyframes scan {
+  0% { top: 0%; }
+  50% { top: 100%; }
+  100% { top: 0%; }
+}
+
+@keyframes slide-up {
+  to { transform: translateY(0); }
+}
+
+@keyframes pulse-green {
+  0%, 100% { box-shadow: 0 0 4px rgba(16, 185, 129, 0.4); }
+  50% { box-shadow: 0 0 12px rgba(16, 185, 129, 0.8); }
+}
+
+@keyframes pulse-orange {
+  0%, 100% { box-shadow: 0 0 4px rgba(245, 158, 11, 0.4); }
+  50% { box-shadow: 0 0 12px rgba(245, 158, 11, 0.8); }
+}
+
+.animate-bounce-slow {
+  animation: bounce 3s infinite;
+}
+
+@keyframes bounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+
+/* 16. Responsiveness */
+@media (max-width: 850px) {
+  .workspace {
+    flex-direction: column-reverse;
+    overflow-y: auto;
+  }
+  .simulator-panel {
+    width: 100%;
+    border-right: none;
+    border-top: 1px solid var(--border-color);
+    overflow-y: visible;
+  }
+  .phone-wrapper {
+    padding: 20px;
+  }
+}

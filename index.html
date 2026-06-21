@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>여기앉아 - 지하철 빈자리 예측 & 매칭</title>
+  <!-- Google Fonts: Outfit, Pretendard(Noto Sans KR fallback) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Custom Styling -->
+  <link rel="stylesheet" href="style.css">
+  <!-- Firebase SDK (Version 8 compat for simplicity) -->
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+</head>
+<body>
+
+  <!-- Web Application Workspace Container -->
+  <div class="workspace">
+    
+    <!-- Left Panel: Simulator Controller (Admin/Tester View) -->
+    <aside class="simulator-panel">
+      <div class="panel-header">
+        <div class="panel-badge">SIMULATOR</div>
+        <h2>여기앉아 제어판</h2>
+        <p>프로토타입 기능 검증을 위한 가상 환경 제어장치입니다.</p>
+      </div>
+
+      <!-- Section: Virtual GPS -->
+      <div class="panel-section">
+        <h3><i data-lucide="map-pin"></i> 가상 GPS 위치 설정</h3>
+        <p class="section-desc">현재 위치에 따라 추천 지하철역이 실시간으로 변경됩니다.</p>
+        <div class="gps-presets">
+          <button class="btn-preset active" data-lat="37.4979" data-lng="127.0276" data-station="강남역" data-line="2">강남역 (2호선)</button>
+          <button class="btn-preset" data-lat="37.5113" data-lng="127.0596" data-station="삼성역" data-line="2">삼성역 (2호선)</button>
+          <button class="btn-preset" data-lat="37.5551" data-lng="126.9369" data-station="신촌역" data-line="2">신촌역 (2호선)</button>
+          <button class="btn-preset" data-lat="37.5665" data-lng="126.9780" data-station="시청역" data-line="1">시청역 (1호선)</button>
+        </div>
+        <div class="gps-coords">
+          <span>위도: <strong id="sim-lat">37.4979</strong></span>
+          <span>경도: <strong id="sim-lng">127.0276</strong></span>
+        </div>
+      </div>
+
+      <!-- Section: Virtual Train Running Simulator -->
+      <div class="panel-section">
+        <h3><i data-lucide="train-front"></i> 가상 열차 주행 드라이버</h3>
+        <p class="section-desc">목적지를 입력한 후 주행을 시작하면 열차가 다음 역으로 실시간 이동합니다.</p>
+        <div class="train-status-card">
+          <div class="train-line-badge line-2" id="sim-train-line">2호선</div>
+          <div class="train-info-text">
+            <span class="label">현재 상태:</span>
+            <span class="value" id="sim-train-status">정차 대기 중</span>
+          </div>
+          <div class="train-route-progress">
+            <span id="sim-current-station">강남역</span>
+            <i data-lucide="arrow-right" class="arrow-icon"></i>
+            <span id="sim-next-station">역삼역</span>
+          </div>
+        </div>
+        <div class="train-controls">
+          <button class="btn-primary" id="btn-toggle-sim"><i data-lucide="play"></i> 시뮬레이션 시작</button>
+          <button class="btn-secondary" id="btn-next-station"><i data-lucide="skip-forward"></i> 다음 역 강제이동</button>
+        </div>
+      </div>
+
+      <!-- Section: Seat Crowd Data Generator -->
+      <div class="panel-section">
+        <h3><i data-lucide="users"></i> 가상 승객 하차 정보 (크라우드 데이터)</h3>
+        <p class="section-desc">가상의 승객들의 목적지 공유 데이터를 무작위로 생성하여 좌석 현황을 풍부하게 만듭니다.</p>
+        <button class="btn-secondary btn-full" id="btn-generate-passengers">
+          <i data-lucide="sparkles"></i> 랜덤 빈자리 예측 데이터 생성
+        </button>
+      </div>
+
+      <div class="panel-footer">
+        <p>© 2026 여기앉아. Developed for Gemini Advanced Agentic Coding.</p>
+      </div>
+    </aside>
+
+    <!-- Right Panel: Premium Mobile Frame (Actual App) -->
+    <main class="phone-wrapper">
+      <div class="phone-frame">
+        <!-- Phone Status Bar -->
+        <div class="phone-status-bar">
+          <div class="status-time" id="live-clock">14:32</div>
+          <div class="phone-notch"></div>
+          <div class="status-icons">
+            <i data-lucide="wifi" class="icon-small"></i>
+            <i data-lucide="signal" class="icon-small"></i>
+            <div class="battery-icon">
+              <span class="battery-charge" style="width: 88%;"></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Phone App Content Viewport -->
+        <div class="app-viewport">
+          
+          <!-- Screen 1: Social Login Screen -->
+          <section class="app-screen active" id="screen-login">
+            <div class="login-container">
+              <div class="logo-area">
+                <div class="logo-glow-bg"></div>
+                <div class="logo-icon-wrapper">
+                  <i data-lucide="armchair" class="logo-icon animate-bounce-slow"></i>
+                </div>
+                <h1>여기앉아</h1>
+                <p class="subtitle">눈치 싸움 없는 스마트 지하철 탑승</p>
+              </div>
+
+              <div class="social-login-group">
+                <button class="btn-social login-kakao" onclick="mockLogin('kakao')">
+                  <img src="https://developers.kakao.com/tool/resource/static/img/button/login/kakaolink_btn_small.png" alt="카카오" onerror="this.style.display='none'">
+                  <span>카카오로 시작하기</span>
+                </button>
+                <button class="btn-social login-naver" onclick="mockLogin('naver')">
+                  <span class="naver-n">N</span>
+                  <span>네이버로 시작하기</span>
+                </button>
+                <button class="btn-social login-google" onclick="mockLogin('google')">
+                  <i data-lucide="chrome" class="google-g"></i>
+                  <span>Google로 시작하기</span>
+                </button>
+              </div>
+              
+              <div class="login-footer">
+                로그인 시 <a>이용약관</a> 및 <a>개인정보처리방침</a>에 동의하게 됩니다.
+              </div>
+            </div>
+          </section>
+
+          <!-- Screen 2: Dashboard (Home) -->
+          <section class="app-screen" id="screen-home">
+            <header class="app-header">
+              <div class="profile-summary" onclick="switchTab('mypage')">
+                <img id="user-avatar" src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80" alt="프로필">
+                <div>
+                  <span class="welcome-text">안녕하세요,</span>
+                  <span class="user-name" id="user-display-name">홍길동 님</span>
+                </div>
+              </div>
+              <div class="header-actions">
+                <button class="btn-icon notification-bell">
+                  <i data-lucide="bell"></i>
+                  <span class="badge-dot"></span>
+                </button>
+              </div>
+            </header>
+
+            <div class="screen-scrollable">
+              <!-- Point & Status Card -->
+              <div class="dashboard-card main-reward-card">
+                <div class="card-bg-gradient"></div>
+                <div class="card-content">
+                  <div class="reward-info">
+                    <span class="label">나의 보유 포인트</span>
+                    <h2 class="point-value"><span id="user-points">1,250</span> P</h2>
+                  </div>
+                  <div class="reward-stamps">
+                    <span class="label">오늘의 하차 스탬프</span>
+                    <div class="stamp-grid">
+                      <div class="stamp active"><i data-lucide="check"></i></div>
+                      <div class="stamp active"><i data-lucide="check"></i></div>
+                      <div class="stamp" id="stamp-today-3"><i data-lucide="gift"></i></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Station Recommendation Card (GPS-based) -->
+              <div class="dashboard-card station-gps-card">
+                <div class="card-header-row">
+                  <span class="card-badge"><i data-lucide="navigation"></i> 내 주변 실시간 추천</span>
+                  <span class="refresh-gps" onclick="refreshGPS()"><i data-lucide="rotate-cw"></i></span>
+                </div>
+                <div class="station-recommend">
+                  <h3 id="recommend-station-name">강남역</h3>
+                  <p id="recommend-station-distance">현재 위치에서 가장 가깝습니다 (2호선)</p>
+                </div>
+                <div class="station-actions">
+                  <button class="btn-accent-tint" onclick="startBoardingWithGPS()">
+                    <i data-lucide="train-front"></i> 이 역에서 탑승하기
+                  </button>
+                </div>
+              </div>
+
+              <!-- Favorites Section -->
+              <div class="dashboard-section">
+                <div class="section-title-row">
+                  <h3><i data-lucide="star" class="color-yellow"></i> 자주 타는 즐겨찾기</h3>
+                  <button class="btn-text-only" onclick="openAddFavoriteModal()">추가</button>
+                </div>
+                <div class="favorites-list" id="favorites-container">
+                  <!-- JS will dynamically inject favorite items here -->
+                  <div class="fav-item" onclick="selectFavoriteRoute('2', '강남', '신촌')">
+                    <div class="fav-line line-2">2</div>
+                    <div class="fav-route">
+                      <span class="station">강남</span>
+                      <i data-lucide="arrow-right" class="fav-arrow"></i>
+                      <span class="station">신촌</span>
+                    </div>
+                    <i data-lucide="chevron-right" class="fav-chevron"></i>
+                  </div>
+                  <div class="fav-item" onclick="selectFavoriteRoute('1', '시청', '신도림')">
+                    <div class="fav-line line-1">1</div>
+                    <div class="fav-route">
+                      <span class="station">시청</span>
+                      <i data-lucide="arrow-right" class="fav-arrow"></i>
+                      <span class="station">신도림</span>
+                    </div>
+                    <i data-lucide="chevron-right" class="fav-chevron"></i>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Tip Card -->
+              <div class="dashboard-card tip-card">
+                <i data-lucide="lightbulb" class="tip-icon"></i>
+                <div class="tip-text">
+                  <strong>꿀팁!</strong> 내리는 역을 등록하고 실제 내리시면 <strong>200P</strong>가 즉시 적립됩니다!
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Screen 3: Destination Input (목적지 공유) -->
+          <section class="app-screen" id="screen-input">
+            <div class="screen-header-static">
+              <h2>탑승 정보 등록</h2>
+              <p>어디서 탑승해서 어디서 내리시나요? 공유 시 빈자리를 찾을 수 있습니다.</p>
+            </div>
+
+            <div class="screen-scrollable pad-top-0">
+              <form id="boarding-form" onsubmit="handleBoardingSubmit(event)">
+                <!-- Line Selection -->
+                <div class="form-group">
+                  <label>1. 탑승 지하철 호선</label>
+                  <div class="line-selector-grid">
+                    <button type="button" class="btn-line-select line-2 active" onclick="selectLine('2')">2호선</button>
+                    <button type="button" class="btn-line-select line-1" onclick="selectLine('1')">1호선</button>
+                    <button type="button" class="btn-line-select line-3" onclick="selectLine('3')">3호선</button>
+                    <button type="button" class="btn-line-select line-4" onclick="selectLine('4')">4호선</button>
+                  </div>
+                </div>
+
+                <!-- Station Selection (From/To) -->
+                <div class="form-group">
+                  <label>2. 탑승 및 하차 역</label>
+                  <div class="route-input-group">
+                    <div class="input-with-icon">
+                      <i data-lucide="map-pin" class="input-icon color-green"></i>
+                      <input type="text" id="input-from-station" placeholder="출발역 입력 (예: 강남역)" required>
+                    </div>
+                    <div class="route-connector-line"></div>
+                    <div class="input-with-icon">
+                      <i data-lucide="navigation-2" class="input-icon color-red"></i>
+                      <input type="text" id="input-to-station" placeholder="목적지역 입력 (예: 신촌역)" required>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Carriage Input -->
+                <div class="form-group">
+                  <label>3. 탑승 칸 (차량 번호)</label>
+                  <p class="group-helper">지하철 바닥 혹은 문 앞 스티커의 번호를 입력해주세요.</p>
+                  <div class="carriage-input-wrapper">
+                    <input type="text" id="input-carriage" placeholder="예: 3-4" required>
+                    <button type="button" class="btn-qr-scan" id="btn-scan-qr" onclick="simulateQRScan()">
+                      <i data-lucide="qr-code"></i>
+                      <span>QR 스캔</span>
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Submit Button -->
+                <button type="submit" class="btn-primary-gradient btn-full margin-top-lg">
+                  <i data-lucide="share-2"></i>
+                  <span>목적지 공유하고 탑승하기</span>
+                </button>
+              </form>
+              
+              <!-- QR Scanner Simulation Overlay -->
+              <div class="qr-scanner-overlay" id="qr-overlay" style="display: none;">
+                <div class="scanner-window">
+                  <div class="scanner-laser"></div>
+                  <i data-lucide="qr-code" class="scanner-placeholder-icon"></i>
+                  <p>탑승구 번호 또는 QR코드를 스캔하세요</p>
+                  <button class="btn-secondary" onclick="closeQRScan()">취소</button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Screen 4: Real-time Seat Map (실시간 좌석) -->
+          <section class="app-screen" id="screen-seats">
+            <div class="seat-screen-header">
+              <div class="header-train-info">
+                <span class="train-badge badge-small" id="seat-train-line">2호선</span>
+                <h3 id="seat-train-carriage">3호차 4번문 (3-4)</h3>
+              </div>
+              <div class="current-track-status">
+                <span class="dot-blink"></span>
+                <span id="seat-run-status">운행 대기 중</span>
+              </div>
+            </div>
+
+            <!-- Seat Legend -->
+            <div class="seat-legend">
+              <span class="legend-item"><span class="color-box color-empty-soon"></span>곧 내림 (1~2역)</span>
+              <span class="legend-item"><span class="color-box color-empty-later"></span>곧 내림 (3~5역)</span>
+              <span class="legend-item"><span class="color-box color-long-ride"></span>장거리/미확인</span>
+            </div>
+
+            <!-- Scrollable Carriage Seating Map -->
+            <div class="screen-scrollable pad-top-0" style="padding-bottom: 90px;">
+              <div class="carriage-layout">
+                <div class="carriage-border-top"></div>
+                
+                <!-- Carriage Interior -->
+                <div class="carriage-interior">
+                  
+                  <!-- Top Row Seats (7 seats) -->
+                  <div class="seat-row top-seats">
+                    <!-- Dynamic seats will be rendered by JS -->
+                  </div>
+
+                  <!-- Center Corridor / Standing Area -->
+                  <div class="center-corridor">
+                    <div class="corridor-line"></div>
+                    <span class="corridor-label">통로 (Standing Area)</span>
+                    <div class="corridor-line"></div>
+                  </div>
+
+                  <!-- Bottom Row Seats (7 seats) -->
+                  <div class="seat-row bottom-seats">
+                    <!-- Dynamic seats will be rendered by JS -->
+                  </div>
+
+                  <!-- Handicapped / Special Seats (Both ends) -->
+                  <div class="special-seats-container">
+                    <div class="special-side left-side">
+                      <span class="special-title">교통약자석</span>
+                      <div class="seat-row special-seats-left">
+                        <!-- Left special seats -->
+                      </div>
+                    </div>
+                    <div class="special-side right-side">
+                      <span class="special-title">교통약자석</span>
+                      <div class="seat-row special-seats-right">
+                        <!-- Right special seats -->
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="carriage-border-bottom"></div>
+              </div>
+            </div>
+
+            <!-- Bottom Modal: Seat Detail Popup -->
+            <div class="seat-detail-modal" id="seat-modal" style="display: none;">
+              <div class="modal-backdrop" onclick="closeSeatModal()"></div>
+              <div class="modal-body">
+                <div class="modal-handle"></div>
+                <div class="modal-content">
+                  <div class="seat-detail-header">
+                    <div class="seat-icon-badge">
+                      <i data-lucide="armchair"></i>
+                      <span id="modal-seat-num">A3</span>
+                    </div>
+                    <div class="seat-status-desc">
+                      <h4 id="modal-seat-status-title">1역 후 하차 예정</h4>
+                      <p id="modal-seat-dest-station">목적지: 삼성역 (현재 강남역)</p>
+                    </div>
+                  </div>
+
+                  <div class="matching-status-box" id="modal-matching-status">
+                    <!-- Reserved or Dibs messages will appear here -->
+                    <p class="status-msg"><i data-lucide="info"></i> 이 좌석을 찜하거나 하차 시 신호를 받을 수 있습니다.</p>
+                  </div>
+
+                  <div class="modal-actions">
+                    <button class="btn-primary-gradient btn-full" id="btn-seat-dibs" onclick="handleSeatDibs()">
+                      <i data-lucide="bookmark"></i>
+                      <span id="btn-dibs-text">내 앞자리 찜하기</span>
+                    </button>
+                    <button class="btn-accent-tint btn-full" id="btn-seat-match" onclick="handleSeatMatch()">
+                      <i data-lucide="message-square-share"></i>
+                      <span id="btn-match-text">일어설 때 하차 알림 요청</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Screen 5: Rewards / Stamp (보상 시스템) -->
+          <section class="app-screen" id="screen-rewards">
+            <div class="screen-header-static">
+              <h2>포인트 보상 혜택</h2>
+              <p>목적지를 올바르게 입력하고 하차하여 모은 포인트로 다양한 쿠폰을 교환하세요!</p>
+            </div>
+
+            <div class="screen-scrollable pad-top-0">
+              <!-- Point Status -->
+              <div class="reward-points-card">
+                <span class="label">교환 가능 잔여 포인트</span>
+                <h2 id="reward-points-display">1,250 P</h2>
+                <div class="reward-bar">
+                  <div class="reward-progress" style="width: 62.5%;"></div>
+                  <span class="progress-txt">다음 레벨(2,000P)까지 750P 남음</span>
+                </div>
+              </div>
+
+              <!-- Coupon Shop list -->
+              <div class="dashboard-section">
+                <h3><i data-lucide="gift" class="color-pink"></i> 기프티콘 모바일 교환소</h3>
+                <div class="coupon-grid">
+                  
+                  <div class="coupon-card">
+                    <img src="https://images.unsplash.com/photo-1509042239860-f550ce710b93?w=200&auto=format&fit=crop&q=60" alt="커피">
+                    <div class="coupon-info">
+                      <h4>스타벅스 카페 아메리카노 T</h4>
+                      <span class="price">4,500 P</span>
+                    </div>
+                    <button class="btn-buy-coupon" onclick="purchaseCoupon('스타벅스 아메리카노', 4500)">교환하기</button>
+                  </div>
+
+                  <div class="coupon-card">
+                    <img src="https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?w=200&auto=format&fit=crop&q=60" alt="음료">
+                    <div class="coupon-info">
+                      <h4>바나나맛우유 (편의점)</h4>
+                      <span class="price">1,800 P</span>
+                    </div>
+                    <button class="btn-buy-coupon" onclick="purchaseCoupon('바나나맛우유', 1800)">교환하기</button>
+                  </div>
+
+                  <div class="coupon-card">
+                    <img src="https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=200&auto=format&fit=crop&q=60" alt="케이크">
+                    <div class="coupon-info">
+                      <h4>투썸플레이스 조각 케이크</h4>
+                      <span class="price">6,500 P</span>
+                    </div>
+                    <button class="btn-buy-coupon" onclick="purchaseCoupon('투썸플레이스 케이크', 6500)">교환하기</button>
+                  </div>
+
+                  <div class="coupon-card">
+                    <img src="https://images.unsplash.com/photo-1621972750749-0fbb1abb7736?w=200&auto=format&fit=crop&q=60" alt="초콜릿">
+                    <div class="coupon-info">
+                      <h4>가나 마일드 초콜릿</h4>
+                      <span class="price">1,200 P</span>
+                    </div>
+                    <button class="btn-buy-coupon" onclick="purchaseCoupon('가나 초콜릿', 1200)">교환하기</button>
+                  </div>
+
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Screen 6: My Page & Favorites (마이페이지) -->
+          <section class="app-screen" id="screen-mypage">
+            <div class="screen-header-static">
+              <h2>마이페이지</h2>
+            </div>
+
+            <div class="screen-scrollable pad-top-0">
+              <div class="profile-card">
+                <img id="mypage-avatar" src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80" alt="프로필">
+                <h3 id="mypage-name">홍길동 님</h3>
+                <span class="user-email" id="mypage-email">gildong@kakao.com</span>
+                <span class="badge-vip"><i data-lucide="crown"></i> 우수 앉기 대원</span>
+              </div>
+
+              <!-- App Settings -->
+              <div class="dashboard-section">
+                <h3>서비스 설정</h3>
+                <ul class="settings-list">
+                  <li>
+                    <div class="setting-title">
+                      <i data-lucide="bell"></i>
+                      <span>하차 전 푸시 알림 수신</span>
+                    </div>
+                    <label class="switch">
+                      <input type="checkbox" checked>
+                      <span class="slider round"></span>
+                    </label>
+                  </li>
+                  <li>
+                    <div class="setting-title">
+                      <i data-lucide="map-pin"></i>
+                      <span>위치 서비스(GPS) 항상 허용</span>
+                    </div>
+                    <label class="switch">
+                      <input type="checkbox" id="gps-toggle-app" checked onchange="toggleGPSSwitch(this)">
+                      <span class="slider round"></span>
+                    </label>
+                  </li>
+                  <li>
+                    <div class="setting-title">
+                      <i data-lucide="coins"></i>
+                      <span>하차 자동 인증 모드</span>
+                    </div>
+                    <label class="switch">
+                      <input type="checkbox" checked>
+                      <span class="slider round"></span>
+                    </label>
+                  </li>
+                </ul>
+              </div>
+
+              <button class="btn-secondary btn-full margin-top-lg" onclick="handleLogout()">
+                <i data-lucide="log-out"></i>
+                <span>로그아웃</span>
+              </button>
+            </div>
+          </section>
+
+          <!-- Bottom Navigation Bar -->
+          <nav class="phone-nav-bar" id="app-nav-bar" style="display: none;">
+            <button class="nav-tab active" id="tab-home" onclick="switchTab('home')">
+              <i data-lucide="home"></i>
+              <span>홈</span>
+            </button>
+            <button class="nav-tab" id="tab-input" onclick="switchTab('input')">
+              <i data-lucide="plus-circle"></i>
+              <span>등록</span>
+            </button>
+            <button class="nav-tab" id="tab-seats" onclick="switchTab('seats')">
+              <i data-lucide="armchair"></i>
+              <span>실시간좌석</span>
+            </button>
+            <button class="nav-tab" id="tab-rewards" onclick="switchTab('rewards')">
+              <i data-lucide="gift"></i>
+              <span>혜택</span>
+            </button>
+            <button class="nav-tab" id="tab-mypage" onclick="switchTab('mypage')">
+              <i data-lucide="user"></i>
+              <span>마이</span>
+            </button>
+          </nav>
+
+        </div>
+      </div>
+    </main>
+
+  </div>
+
+  <!-- Notification Toast -->
+  <div class="toast" id="app-toast">메시지 내용이 들어갑니다.</div>
+
+  <!-- Firebase Setup Modal (For Realtime Multiplayer) -->
+  <div class="fav-modal" id="firebase-setup-modal" style="display: none;">
+    <div class="fav-modal-backdrop"></div>
+    <div class="fav-modal-body" style="max-width: 380px;">
+      <h3 style="color: var(--color-primary);"><i data-lucide="database"></i> 다중 사용자 실시간 연동 (Firebase)</h3>
+      <p style="font-size: 11px; color: var(--text-muted); line-height: 1.4; margin-bottom: 8px;">
+        다른 사람들과 실시간으로 좌석을 공유하고 매칭하려면 Firebase Realtime Database 설정이 필요합니다.<br>
+        (설정하지 않으면 로컬 단독 시뮬레이터로 동작합니다)
+      </p>
+      <div class="form-group">
+        <label>Firebase Config JSON</label>
+        <textarea id="firebase-config-input" rows="6" placeholder='예: { "apiKey": "...", "databaseURL": "...", "projectId": "..." }' style="width: 100%; background: var(--bg-card); border: 1px solid var(--border-color); color: var(--text-main); padding: 10px; border-radius: var(--radius-md); font-family: monospace; font-size: 11px; resize: none;"></textarea>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-primary" onclick="initFirebaseFromUI()">연동 및 서버 구동하기</button>
+        <button class="btn-secondary" onclick="skipFirebaseSetup()">로컬 시뮬레이터로 계속하기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Favorite Add Modal -->
+  <div class="fav-modal" id="fav-add-modal" style="display: none;">
+    <div class="fav-modal-backdrop" onclick="closeAddFavoriteModal()"></div>
+    <div class="fav-modal-body">
+      <h3>즐겨찾기 추가</h3>
+      <div class="form-group">
+        <label>지하철 호선</label>
+        <select id="fav-input-line">
+          <option value="2">2호선</option>
+          <option value="1">1호선</option>
+          <option value="3">3호선</option>
+          <option value="4">4호선</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>출발역</label>
+        <input type="text" id="fav-input-from" placeholder="예: 강남역">
+      </div>
+      <div class="form-group">
+        <label>목적지역</label>
+        <input type="text" id="fav-input-to" placeholder="예: 신촌역">
+      </div>
+      <div class="modal-actions">
+        <button class="btn-primary" onclick="handleAddFavoriteSubmit()">추가하기</button>
+        <button class="btn-secondary" onclick="closeAddFavoriteModal()">취소</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Core JavaScript -->
+  <script src="app.js"></script>
+</body>
+</html>
